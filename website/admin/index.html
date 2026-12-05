@@ -2,14 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Not linked from anywhere and kept out of search engines. This is only a
        courtesy: the REAL protection is on the server — every admin action is a
        database function that refuses anyone not listed in the `admins` table. -->
   <meta name="robots" content="noindex, nofollow, noarchive">
-  <title>Quanto Admin</title>
+  <title>Quantoo Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
+  <!-- Generated from .env by scripts/build-config.mjs; not committed. -->
+  <script src="config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -37,11 +41,14 @@
 (function () {
   'use strict';
 
-  // The URL and publishable key are PUBLIC by design (same ones the app ships).
-  // They grant no admin rights: only a signed-in account listed in `admins` does.
-  var SUPABASE_URL = 'https://wphmsnyjixgresmlzdux.supabase.co';
-  var ANON_KEY = 'sb_publishable_cIORJR5vmotX2kOdGFu38A_gV8fg7rc';
-  var SESSION_KEY = 'quanto-admin-session';
+  // The URL and publishable key come from config.js. They still reach the browser,
+  // so they must be PUBLIC ones: only a signed-in account listed in `admins` has
+  // admin rights. Never put a secret / service_role key in config.js.
+  var CONFIG = window.QUANTOO_CONFIG;
+  if (!CONFIG) { document.getElementById('app').textContent = 'Missing config.js. Run: node scripts/build-config.mjs'; return; }
+  var SUPABASE_URL = CONFIG.supabaseUrl;
+  var ANON_KEY = CONFIG.supabasePublishableKey;
+  var SESSION_KEY = 'quantoo-admin-session';
 
   var GB = 1024 * 1024 * 1024;
 
@@ -73,7 +80,7 @@
     return (v >= 100 || i === 0 ? Math.round(v) : v.toFixed(v >= 10 ? 1 : 2)) + ' ' + units[i];
   }
 
-  /* The Quanto mark, identical to the landing page. Constant markup, no data inside. */
+  /* The Quantoo mark, identical to the landing page. Constant markup, no data inside. */
   function logoMark(size, id) {
     var span = document.createElement('span');
     span.className = 'inline-flex shrink-0';
@@ -186,7 +193,7 @@
   function brandRow(sub) {
     return h('div', { class: 'flex items-center gap-3' }, [
       logoMark(34, 'adminLoginMark'),
-      h('div', {}, [h('p', { class: 'text-lg font-semibold tracking-tight text-zinc-900 leading-none', text: 'Quanto Admin' }),
+      h('div', {}, [h('p', { class: 'text-lg font-semibold tracking-tight text-zinc-900 leading-none', text: 'Quantoo Admin' }),
         h('p', { class: 'mt-1 text-xs text-zinc-500', text: sub })])
     ]);
   }
@@ -320,7 +327,7 @@
       h('nav', { class: 'flex items-center justify-between gap-3 rounded-full bg-white/75 backdrop-blur-xl border border-white/60 shadow-[0_8px_30px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] pl-5 pr-2 py-2' }, [
         h('div', { class: 'flex items-center gap-2 min-w-0' }, [
           logoMark(26, 'adminNavMark'),
-          h('span', { class: 'text-base font-semibold tracking-tight text-zinc-900', text: 'Quanto' }),
+          h('span', { class: 'text-base font-semibold tracking-tight text-zinc-900', text: 'Quantoo' }),
           h('span', { class: 'rounded-full bg-zinc-900 text-white text-[10px] font-semibold px-2 py-0.5', text: 'ADMIN' })
         ]),
         h('div', { class: 'flex items-center gap-2 min-w-0' }, [
@@ -466,7 +473,7 @@
       body.push(h('div', {}, [sectionTitle('Files deleted, by category'),
         miniTable([{ t: 'Category' }, { t: 'Items', right: true }, { t: 'Space freed', right: true }],
           data.by_category.map(function (c) { return [c.category, Number(c.items).toLocaleString(), formatSize(c.bytes)]; }), 'Nothing deleted yet.'),
-        h('p', { class: 'mt-2 text-[11px] text-zinc-400', text: 'Quanto records only how much was deleted (size, number of items, category) — never file names or paths.' })]));
+        h('p', { class: 'mt-2 text-[11px] text-zinc-400', text: 'Quantoo records only how much was deleted (size, number of items, category) — never file names or paths.' })]));
       body.push(h('div', {}, [sectionTitle('Recent cleanups'),
         miniTable([{ t: 'When' }, { t: 'Category' }, { t: 'Items', right: true }, { t: 'Space freed', right: true }],
           data.deletions.map(function (x) { return [fmtDate(x.created_at), x.category, Number(x.item_count).toLocaleString(), formatSize(x.bytes)]; }), 'No cleanups recorded.')]));
